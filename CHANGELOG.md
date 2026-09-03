@@ -27,6 +27,9 @@ the release.
   [#3022](https://github.com/open-telemetry/opentelemetry-demo/pull/3022)
 * [chore] Bump dependent image versions to latest releases
   ([#3005](https://github.com/open-telemetry/opentelemetry-demo/pull/3005))
+* [email, frontend, payment, product-reviews] record exceptions with the Logs
+  API instead of the deprecated span `recordException` API
+  ([#3089](https://github.com/open-telemetry/opentelemetry-demo/pull/3089))
 
 ## 2.2.0
 

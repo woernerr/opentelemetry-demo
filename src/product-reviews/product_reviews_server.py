@@ -192,9 +192,8 @@ def get_ai_assistant_response(request_product_id, question):
                         tool_choice="auto"
                     )
                 except Exception as e:
-                    logger.error(f"Caught Exception: {e}")
-                    # Record the exception
-                    span.record_exception(e)
+                    # Record the exception as an ERROR log record, including its details
+                    logger.exception(f"Caught Exception: {e}")
                     # Set the span status to ERROR
                     span.set_status(Status(StatusCode.ERROR, description=str(e)))
                     ai_assistant_response.response = "The system is unable to process your response. Please try again later."

@@ -2,12 +2,19 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { NextApiHandler } from 'next';
-import {context, Exception, Span, SpanStatusCode, trace} from '@opentelemetry/api';
-import { SemanticAttributes } from '@opentelemetry/semantic-conventions';
+import {context, Span, SpanStatusCode, trace} from '@opentelemetry/api';
+import { logs, SeverityNumber } from '@opentelemetry/api-logs';
+import {
+  ATTR_EXCEPTION_MESSAGE,
+  ATTR_EXCEPTION_STACKTRACE,
+  ATTR_EXCEPTION_TYPE,
+  SemanticAttributes,
+} from '@opentelemetry/semantic-conventions';
 import { metrics } from '@opentelemetry/api';
 
 const meter = metrics.getMeter('frontend');
 const requestCounter = meter.createCounter('app.frontend.requests');
+const logger = logs.getLogger('frontend');
 
 const InstrumentationMiddleware = (handler: NextApiHandler): NextApiHandler => {
   return async (request, response) => {
@@ -21,7 +28,17 @@ const InstrumentationMiddleware = (handler: NextApiHandler): NextApiHandler => {
       await runWithSpan(span, async () => handler(request, response));
       httpStatus = response.statusCode;
     } catch (error) {
-      span.recordException(error as Exception);
+      const err = error as Error;
+      logger.emit({
+        severityNumber: SeverityNumber.ERROR,
+        severityText: 'ERROR',
+        body: err.message,
+        attributes: {
+          [ATTR_EXCEPTION_TYPE]: err.name,
+          [ATTR_EXCEPTION_MESSAGE]: err.message,
+          [ATTR_EXCEPTION_STACKTRACE]: err.stack,
+        },
+      });
       span.setStatus({ code: SpanStatusCode.ERROR });
       httpStatus = 500;
       throw error;
