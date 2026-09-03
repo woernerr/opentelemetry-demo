@@ -55,7 +55,17 @@ post "/send_order_confirmation" do
 end
 
 error do
-  OpenTelemetry::Trace.current_span.record_exception(env['sinatra.error'])
+  err = env['sinatra.error']
+  $logger.on_emit(
+    timestamp: Time.now,
+    severity_text: 'ERROR',
+    body: err.message,
+    attributes: {
+      'exception.type' => err.class.name,
+      'exception.message' => err.message,
+      'exception.stacktrace' => err.backtrace&.join("\n"),
+    }.compact,
+  )
 end
 
 def send_email(data)
